@@ -1,43 +1,169 @@
+/* Verrenne — scroll choreography
+   One rAF loop for every scroll-linked move. Entrances are CSS, fired once.
+   Transform and opacity only, measurements cached. */
 (function () {
-  var doc = document.documentElement;
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) doc.classList.add('reduced');
+  'use strict';
 
-  // hero type rises once the first frame is painted
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var doc = document.documentElement;
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function qsa(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+
+  /* hero type rises once the first frame is painted */
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
       document.body.classList.add('ready');
     });
   });
 
-  // scroll reveals
-  var items = document.querySelectorAll('[data-reveal]');
-  if (!('IntersectionObserver' in window) || reduced) {
-    for (var i = 0; i < items.length; i++) items[i].classList.add('is-in');
+  /* ---------- entrances ---------- */
+  var items = qsa('[data-reveal]');
+  if (!('IntersectionObserver' in window) || reduce) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-in');
-          io.unobserve(e.target);
-        }
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
       });
-    }, { rootMargin: '0px 0px -2% 0px', threshold: 0.01 });
-    for (var j = 0; j < items.length; j++) io.observe(items[j]);
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+    items.forEach(function (el) { io.observe(el); });
   }
 
-  // scroll progress hairline
-  var ticking = false;
-  function frame() {
-    ticking = false;
-    var y = window.pageYOffset || doc.scrollTop;
-    var h = doc.scrollHeight - window.innerHeight;
-    doc.style.setProperty('--progress', h > 0 ? Math.min(1, y / h).toFixed(4) : 0);
+  /* scent notes light in sequence as they cross the middle of the screen */
+  var notes = qsa('.note');
+  if (notes.length) {
+    if (!('IntersectionObserver' in window) || reduce) {
+      notes.forEach(function (n) { n.classList.add('is-on'); });
+    } else {
+      var noteIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { e.target.classList.toggle('is-on', e.isIntersecting); });
+      }, { rootMargin: '-32% 0px -38% 0px', threshold: 0 });
+      notes.forEach(function (n) { noteIo.observe(n); });
+    }
   }
-  function onScroll() {
-    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+
+  /* ---------- scroll engine ---------- */
+  var vh = window.innerHeight;
+  var y = window.pageYOffset || doc.scrollTop || 0;
+  var tracks = [];
+  var raf = 0;
+
+  function addTrack(host, mode, fn) {
+    if (!host) return;
+    tracks.push({ host: host, mode: mode, fn: fn, top: 0, h: 0 });
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  frame();
+
+  /* hero: type leaves a little slower than the page */
+  var hero = document.querySelector('.hero');
+  var heroTitle = document.querySelector('.hero__title');
+  var heroFoot = document.querySelector('.hero__foot');
+  if (hero && heroTitle) {
+    addTrack(hero, 'centre', function (p) {
+      var out = clamp(p, 0, 1);          /* 0 at rest, 1 when the hero has left */
+      heroTitle.style.transform = 'translate3d(0,' + (out * -7).toFixed(2) + '%,0)';
+      if (heroFoot) heroFoot.style.opacity = clamp(1 - out * 1.15, 0, 1).toFixed(3);
+    });
+  }
+
+  /* hero band: the image drifts inside its mask, text does not move with it */
+  qsa('[data-band]').forEach(function (band) {
+    var img = band.querySelector('img');
+    if (!img) return;
+    addTrack(band, 'centre', function (p) {
+      img.style.transform = 'translate3d(0,' + (p * 3.4).toFixed(2) + '%,0)';
+    });
+  });
+
+  /* small vertical drift on a figure set against text */
+  qsa('[data-drift]').forEach(function (el) {
+    var amt = parseFloat(el.getAttribute('data-drift')) || 2;
+    addTrack(el, 'centre', function (p) {
+      el.style.transform = 'translate3d(0,' + (p * amt).toFixed(2) + '%,0)';
+    });
+  });
+
+  /* lateral drift across the three bottles */
+  qsa('[data-pan]').forEach(function (el) {
+    var amt = parseFloat(el.getAttribute('data-pan')) || 2;
+    var img = el.querySelector('img');
+    if (!img) return;
+    addTrack(el, 'centre', function (p) {
+      img.style.transform = 'translate3d(' + (p * amt).toFixed(2) + '%,0,0) scale(1.07)';
+    });
+  });
+
+  /* the scent: the liquid pushes in, one slow sheen crosses it, notes light in turn */
+  var scent = document.querySelector('[data-scent]');
+  var scentImg = scent && scent.querySelector('.scent__fig img');
+  var sweep = scent && scent.querySelector('.sweep');
+  if (scent && scentImg) {
+    addTrack(scent, 'centre', function (p) {
+      var t = (p + 1) / 2;                       /* 0 as it enters, 1 as it leaves */
+      scentImg.style.transform = 'translate3d(0,' + (p * 2.2).toFixed(2) + '%,0) scale(' + (1.05 + t * 0.09).toFixed(3) + ')';
+      if (sweep) {
+        var s = clamp((t - 0.12) / 0.62, 0, 1);
+        sweep.style.opacity = (s > 0 && s < 1 ? 0.9 : 0).toFixed(2);
+        sweep.style.transform = 'translate3d(' + (-130 + s * 260).toFixed(1) + '%,0,0) rotate(8deg)';
+      }
+    });
+  }
+
+  /* spec rows tick in from the right, one after another */
+  var specs = document.querySelector('[data-specs]');
+  if (specs) {
+    var rows = qsa('.spec', specs);
+    if (!reduce && 'IntersectionObserver' in window) {
+      var specIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          rows.forEach(function (r, i) {
+            r.style.transitionDelay = (i * 55) + 'ms';
+            r.classList.add('is-in');
+          });
+          specIo.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+      specIo.observe(specs);
+    }
+  }
+
+  function measure() {
+    vh = window.innerHeight;
+    for (var i = 0; i < tracks.length; i++) {
+      var r = tracks[i].host.getBoundingClientRect();
+      tracks[i].top = r.top + y;
+      tracks[i].h = r.height;
+    }
+  }
+
+  function write() {
+    for (var i = 0; i < tracks.length; i++) {
+      var t = tracks[i];
+      if (t.top > y + vh * 1.25 || t.top + t.h < y - vh * 0.25) continue;
+      var p = clamp((y + vh - t.top) / (t.h + vh), 0, 1) * 2 - 1;
+      t.fn(p);
+    }
+    var h = doc.scrollHeight - vh;
+    doc.style.setProperty('--progress', h > 0 ? clamp(y / h, 0, 1).toFixed(4) : 0);
+  }
+
+  function tick() { raf = 0; y = window.pageYOffset || doc.scrollTop || 0; write(); }
+  function onScroll() { if (!raf) raf = requestAnimationFrame(tick); }
+
+  if (!reduce) {
+    measure();
+    write();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () { onScroll(); measure(); }, { passive: true });
+    window.addEventListener('load', function () { measure(); onScroll(); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { measure(); onScroll(); });
+    }
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () { measure(); onScroll(); }).observe(document.body);
+    }
+  }
 })();
