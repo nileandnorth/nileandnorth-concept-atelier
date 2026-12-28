@@ -217,7 +217,7 @@ body.ready .hero .line__i{transform:translateY(0)}
   position:sticky;top:0;height:100svh;overflow:hidden;
   display:flex;flex-direction:column;justify-content:center;
   gap:clamp(2.2rem,5vw,3.4rem);
-  padding-block:calc(clamp(3rem,9vh,5.5rem) + 3.4rem) clamp(3rem,9vh,5.5rem);
+  padding-block:clamp(3rem,9vh,5.5rem);
 }
 .rooms-pin__head{padding-inline:var(--gut)}
 .rooms-pin__head .label{margin-bottom:clamp(20px,4vh,40px)}
