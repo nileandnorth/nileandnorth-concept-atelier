@@ -216,8 +216,8 @@ body.ready .hero .line__i{transform:translateY(0)}
 .rooms-pin__stage{
   position:sticky;top:0;height:100svh;overflow:hidden;
   display:flex;flex-direction:column;justify-content:center;
-  gap:clamp(2.4rem,6vw,4.2rem);
-  padding-block:clamp(3rem,9vh,5.5rem);
+  gap:clamp(2.2rem,5vw,3.4rem);
+  padding-block:calc(clamp(3rem,9vh,5.5rem) + 3.4rem) clamp(3rem,9vh,5.5rem);
 }
 .rooms-pin__head{padding-inline:var(--gut)}
 .rooms-pin__head .label{margin-bottom:clamp(20px,4vh,40px)}
@@ -225,7 +225,7 @@ body.ready .hero .line__i{transform:translateY(0)}
 .rooms-pin__track{
   display:flex;align-items:stretch;
   gap:clamp(1.1rem,3vw,2.6rem);
-  height:min(30svh,280px);
+  height:clamp(190px,25svh,250px);
   padding-inline:var(--gut);
   will-change:transform;
 }
