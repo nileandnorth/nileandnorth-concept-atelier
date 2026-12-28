@@ -83,30 +83,35 @@
     });
   }
 
-  /* hero band: the image drifts inside its mask, text does not move with it */
+  /* hero band: the image travels inside its mask, the type beside it does not */
   qsa('[data-band]').forEach(function (band) {
     var img = band.querySelector('img');
     if (!img) return;
     addTrack(band, 'centre', function (p) {
-      img.style.transform = 'translate3d(0,' + (p * 3.4).toFixed(2) + '%,0)';
+      img.style.transform = 'translate3d(' + (p * 2.5).toFixed(2) + '%,' + (p * 10).toFixed(2) + '%,0) scale(1.24)';
     });
   });
 
-  /* small vertical drift on a figure set against text */
+  /* figures shear against the type beside them */
   qsa('[data-drift]').forEach(function (el) {
-    var amt = parseFloat(el.getAttribute('data-drift')) || 2;
+    var v = (el.getAttribute('data-drift') || '4,0').split(',');
+    var dy = parseFloat(v[0]) || 0;
+    var dx = parseFloat(v[1]) || 0;
     addTrack(el, 'centre', function (p) {
-      el.style.transform = 'translate3d(0,' + (p * amt).toFixed(2) + '%,0)';
+      el.style.transform = 'translate3d(' + (p * dx).toFixed(2) + '%,' + (p * dy).toFixed(2) + '%,0)';
     });
   });
 
-  /* lateral drift across the three bottles */
+  /* lateral travel across the three bottles */
   qsa('[data-pan]').forEach(function (el) {
-    var amt = parseFloat(el.getAttribute('data-pan')) || 2;
+    var v = (el.getAttribute('data-pan') || '6,0').split(',');
+    var px = parseFloat(v[0]) || 0;
+    var py = parseFloat(v[1]) || 0;
     var img = el.querySelector('img');
     if (!img) return;
+    var need = 1 + (2 * Math.max(Math.abs(px), Math.abs(py)) + 3) / 100;
     addTrack(el, 'centre', function (p) {
-      img.style.transform = 'translate3d(' + (p * amt).toFixed(2) + '%,0,0) scale(1.07)';
+      img.style.transform = 'translate3d(' + (p * px).toFixed(2) + '%,' + (p * py).toFixed(2) + '%,0) scale(' + need.toFixed(3) + ')';
     });
   });
 
@@ -117,7 +122,7 @@
   if (scent && scentImg) {
     addTrack(scent, 'centre', function (p) {
       var t = (p + 1) / 2;                       /* 0 as it enters, 1 as it leaves */
-      scentImg.style.transform = 'translate3d(0,' + (p * 2.2).toFixed(2) + '%,0) scale(' + (1.05 + t * 0.09).toFixed(3) + ')';
+      scentImg.style.transform = 'translate3d(0,' + (p * 7).toFixed(2) + '%,0) scale(' + (1.1 + t * 0.14).toFixed(3) + ')';
       if (sweep) {
         var s = clamp((t - 0.12) / 0.62, 0, 1);
         sweep.style.opacity = (s > 0 && s < 1 ? 0.9 : 0).toFixed(2);
