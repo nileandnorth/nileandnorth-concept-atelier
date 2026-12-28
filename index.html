@@ -130,26 +130,32 @@
     </div>
   </section>
 
-  <section class="rooms section" aria-labelledby="rooms-h">
-    <p class="label" data-reveal="up">IV <span class="dot">·</span> Availability</p>
-    <h2 data-reveal="lines" class="display display--mid" id="rooms-h">
-      <span class="line"><span class="line__i">A short list</span></span>
-      <span class="line"><span class="line__i">of rooms.</span></span>
-    </h2>
-    <div class="rooms__grid">
-      <p data-reveal="up">Verrenne is not sold online. It is filled by hand in three cities, and every bottle carries a number.</p>
-      <ul class="rooms__list">
-        <li data-reveal="up" style="--i:1">Cairo</li>
-        <li data-reveal="up" style="--i:2">London</li>
-        <li data-reveal="up" style="--i:3">Kyoto</li>
-      </ul>
-    </div>
-    <figure class="rooms__fig">
-      <div class="band__frame" data-reveal="wipe"><div class="mask"><img src="assets/img/shadow-1000.webp"
-             srcset="assets/img/shadow-640.webp 640w, assets/img/shadow-1000.webp 1000w, assets/img/shadow-1536.webp 1536w"
-             sizes="100vw" width="1536" height="1024" alt="Late afternoon light and the soft shadow of a bottle on a warm plaster wall." loading="lazy" decoding="async"></div>
+  <section class="rooms-pin" aria-labelledby="rooms-h">
+    <div class="rooms-pin__stage">
+      <div class="rooms-pin__head">
+        <p class="label" data-reveal="up">IV <span class="dot">·</span> Availability</p>
+        <h2 data-reveal="lines" class="display display--mid" id="rooms-h">
+          <span class="line"><span class="line__i">A short list</span></span>
+          <span class="line"><span class="line__i">of rooms.</span></span>
+        </h2>
       </div>
-    </figure>
+      <div class="rooms-pin__track" data-track>
+        <div class="rooms__grid">
+          <p data-reveal="up" data-stop>Verrenne is not sold online. It is filled by hand in three cities, and every bottle carries a number.</p>
+          <ul class="rooms__list">
+            <li data-stop>Cairo</li>
+            <li data-stop>London</li>
+            <li data-stop>Kyoto</li>
+          </ul>
+        </div>
+        <figure class="rooms__fig" data-stop>
+          <div class="band__frame" data-reveal="wipe"><div class="mask"><img src="assets/img/shadow-1000.webp"
+                 srcset="assets/img/shadow-640.webp 640w, assets/img/shadow-1000.webp 1000w, assets/img/shadow-1536.webp 1536w"
+                 sizes="100vw" width="1536" height="1024" alt="Late afternoon light and the soft shadow of a bottle on a warm plaster wall." loading="lazy" decoding="async"></div>
+          </div>
+        </figure>
+      </div>
+    </div>
   </section>
 
   <section class="sign" aria-label="Verrenne">
