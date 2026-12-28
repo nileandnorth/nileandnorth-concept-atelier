@@ -30,6 +30,21 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
     items.forEach(function (el) { io.observe(el); });
+
+    /* Guarantee: anything that has reached the viewport is shown, even if the
+       observer missed it (a restored scroll position, a jumped anchor). Stops
+       as soon as nothing is left. */
+    var pending = items.slice();
+    var net = setInterval(function () {
+      if (!pending.length) { clearInterval(net); return; }
+      var limit = window.innerHeight * 0.96;
+      for (var i = pending.length - 1; i >= 0; i--) {
+        if (pending[i].getBoundingClientRect().top < limit) {
+          pending[i].classList.add('is-in');
+          pending.splice(i, 1);
+        }
+      }
+    }, 180);
   }
 
   /* scent notes light in sequence as they cross the middle of the screen */
@@ -127,6 +142,16 @@
         });
       }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
       specIo.observe(specs);
+      var specNet = setInterval(function () {
+        if (specs.classList.contains('is-in')) { clearInterval(specNet); return; }
+        if (specs.getBoundingClientRect().top < window.innerHeight * 0.96) {
+          rows.forEach(function (r, i) {
+            r.style.transitionDelay = (i * 55) + 'ms';
+            r.classList.add('is-in');
+          });
+          clearInterval(specNet);
+        }
+      }, 180);
     }
   }
 
